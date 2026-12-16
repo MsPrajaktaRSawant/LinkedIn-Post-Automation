@@ -1,0 +1,444 @@
+{
+  "name": "LinkedIn Post Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -480,
+        -64
+      ],
+      "id": "3f6d72d1-f127-4ddf-9d97-0e13f3a4a449",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "24b14245-4bb1-4756-8bc9-1bc4e0453bea",
+              "name": "=topic",
+              "value": "={{\n  (() => {\n    const topics = [\n      \"Agentic AI\",\n      \"Model Context Protocol (MCP)\",\n      \"Reasoning Models\",\n      \"Small Language Models (SLMs)\",\n      \"LLM Inference Optimization\",\n      \"Context Engineering\",\n      \"Advanced RAG\",\n      \"Multimodal AI\",\n      \"AI Agent Evaluation and Observability\",\n      \"AI Security and Guardrails\"\n    ];\n\n    const today = $now.setZone(\"Asia/Kolkata\").startOf(\"day\");\n    const start = DateTime.fromISO(\"2026-11-06\", {\n      zone: \"Asia/Kolkata\"\n    }).startOf(\"day\");\n\n    const dayIndex = Math.floor(today.diff(start, \"days\").days);\n\n    return dayIndex >= 0 && dayIndex < topics.length\n      ? topics[dayIndex]\n      : \"SERIES_COMPLETE\";\n  })()\n}}",
+              "type": "string"
+            },
+            {
+              "id": "bb5f8c5c-c297-479e-a5b8-69b5c0bf9a1e",
+              "name": "audience",
+              "value": "AI Engineer Professionals",
+              "type": "string"
+            },
+            {
+              "id": "df6ac266-0dd3-4ca3-a90a-13c56a96a8bb",
+              "name": "tone",
+              "value": "Professional, exciting, engaging, educational, conversational",
+              "type": "string"
+            },
+            {
+              "id": "c78c10c3-dd0c-4696-9a07-4f9d585e852f",
+              "name": "language",
+              "value": "English",
+              "type": "string"
+            },
+            {
+              "id": "be890308-e0d6-4440-b64e-9f594422ebd3",
+              "name": "max_length",
+              "value": "1500",
+              "type": "number"
+            },
+            {
+              "id": "45fc7847-6102-449c-999d-7a856a5667a8",
+              "name": "series_name",
+              "value": "The 10-Day AI Sprint",
+              "type": "string"
+            },
+            {
+              "id": "7b597844-39c8-4f60-aea3-46edf5e33cbe",
+              "name": "day_number",
+              "value": "={{\n  Math.floor(\n    $now.setZone(\"Asia/Kolkata\").startOf(\"day\")\n    .diff(\n      DateTime.fromISO(\"2026-11-06\", {zone:\"Asia/Kolkata\"}).startOf(\"day\"),\n      \"days\"\n    ).days\n  ) + 1\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -288,
+        -64
+      ],
+      "id": "43c01d65-9b8a-4e5c-b688-b1f659398ced",
+      "name": "Post Configuration"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{\n  \"model\": \"openai/gpt-oss-20b\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are an outstanding AI Engineering LinkedIn storyteller. Write exciting, technically rich, funny, relatable and conversational posts. Make readers feel they are learning from a real engineer sharing an actual experiment. Avoid generic AI-generated language. STRICT CHARACTER RULE: The final post must contain absolutely ZERO asterisk characters. Never output * or ** anywhere. Never use Markdown formatting, backticks, HTML tags or Markdown bullets. Use Unicode bold, italic and underlined letters for emphasis. Use actual line breaks. Never output literal backslash-n sequences. Use relevant emojis, clean section separators and readable paragraphs. Before returning the post, inspect it and remove every asterisk character. Return only the final post.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Create an exciting, detailed LinkedIn post for Day {{$json.day_number}}/10 of The 10-Day AI Sprint.\\n\\nTODAY'S TOPIC: {{$json.topic}}\\nAUDIENCE: {{$json.audience}}\\nLANGUAGE: {{$json.language}}\\nMAXIMUM LENGTH: {{$json.max_length}} characters.\\n\\n━━━━━━━━━━━━━━━━━━━━\\nOPENING STYLE — VERY IMPORTANT\\n━━━━━━━━━━━━━━━━━━━━\\n\\nStart with a friendly, energetic and personal introduction similar in style to this example. Do not copy it word for word. Create fresh variations each day.\\n\\nHey there, fellow code-smiths! 🚀\\nWelcome to Day {{$json.day_number}} of my 10-Day AI Sprint — a real-world AI Engineering content automation experiment powered by n8n, Groq and a little Telegram magic.\\n\\n🤖 AI generates a fresh technical post every day.\\n📲 Telegram sends it to me for review and approval.\\n⚙️ Once I approve it, n8n publishes it directly to LinkedIn.\\n\\nI'm experimenting with this workflow, learning as I go, and sharing the journey — including the exciting moments, unexpected bugs and occasional engineering headaches! 😅\\n\\nIMPORTANT: Keep this opening personal, natural, exciting and conversational. Mention that this is an ongoing experiment. Vary the greeting and wording across days. Do not claim that the experiment has already succeeded unless established.\\n\\nAfter the introduction, introduce the topic prominently:\\n🚀 𝗗𝗔𝗬 {{$json.day_number}}/10 | {{$json.topic}}\\n\\n━━━━━━━━━━━━━━━━━━━━\\nTECHNICAL CONTENT STRUCTURE\\n━━━━━━━━━━━━━━━━━━━━\\n\\n𝗪𝗛𝗔𝗧 𝗜𝗦 𝗜𝗧? 🧠\\nExplain the topic in depth. Define it, explain why it matters, what problem it solves and why AI engineers should understand it. Use simple analogies and relatable examples.\\n\\n━━━━━━━━━━━━━━━━━━━━\\n\\n𝗛𝗢𝗪 𝗗𝗢𝗘𝗦 𝗜𝗧 𝗪𝗢𝗥𝗞? ⚙️\\nExplain the architecture, important components, technical mechanisms and workflow step by step. Include relevant technical terminology with clear explanations.\\n\\n━━━━━━━━━━━━━━━━━━━━\\n\\n𝗥𝗘𝗔𝗟-𝗪𝗢𝗥𝗟𝗗 𝗔𝗣𝗣𝗟𝗜𝗖𝗔𝗧𝗜𝗢𝗡𝗦 🌍\\nInclude realistic engineering use cases. Explain how an engineer can implement the technology using relevant models, APIs, frameworks, libraries and infrastructure. Include a practical example.\\n\\n━━━━━━━━━━━━━━━━━━━━\\n\\n𝗘𝗡𝗚𝗜𝗡𝗘𝗘𝗥𝗜𝗡𝗚 𝗜𝗡𝗦𝗜𝗚𝗛𝗧𝗦 🔍\\nDiscuss best practices, benefits, limitations, trade-offs, common mistakes, debugging challenges and implementation considerations. Include funny and relatable developer observations where appropriate.\\n\\n━━━━━━━━━━━━━━━━━━━━\\n\\n𝗧𝗛𝗥𝗘𝗘 𝗧𝗛𝗜𝗡𝗚𝗦 𝗧𝗢 𝗧𝗥𝗬 💡\\nGive exactly three specific and actionable takeaways that AI engineers can apply in real projects.\\n\\n1️⃣ First practical takeaway.\\n2️⃣ Second practical takeaway.\\n3️⃣ Third practical takeaway.\\n\\n━━━━━━━━━━━━━━━━━━━━\\nENDING STYLE — VERY IMPORTANT\\n━━━━━━━━━━━━━━━━━━━━\\n\\nFinish with a memorable, conversational conclusion similar in style to this example. Do not copy it word for word.\\n\\n𝗠𝗘𝗠𝗢𝗥𝗔𝗕𝗟𝗘 𝗖𝗢𝗡𝗖𝗟𝗨𝗦𝗜𝗢𝗡 🎯\\n\\nSummarize the most important insight in one powerful and memorable statement.\\n\\nAsk an interesting question that encourages readers to comment and share their experiences. Use an engaging invitation such as 'What would you build with this?' or 'Have you tried this in a real project? Let's discuss!'\\n\\nFinish with an exciting teaser for tomorrow's topic. Make readers curious to follow the next day of the 10-Day AI Sprint.\\n\\nThe actual next-day topics are:\\nDay 1: Agentic AI\\nDay 2: Model Context Protocol (MCP)\\nDay 3: Reasoning Models\\nDay 4: Small Language Models (SLMs)\\nDay 5: LLM Inference Optimization\\nDay 6: Context Engineering\\nDay 7: Advanced RAG\\nDay 8: Multimodal AI\\nDay 9: AI Agent Evaluation and Observability\\nDay 10: AI Security and Guardrails\\n\\nNever invent a different next-day topic. On Day 10, replace the tomorrow teaser with a memorable series finale and invitation to continue the discussion.\\n\\n━━━━━━━━━━━━━━━━━━━━\\nVISUAL FORMATTING 🎨\\n━━━━━━━━━━━━━━━━━━━━\\n\\nUse Unicode bold letters for major headings and important insights.\\nUse Unicode italic letters occasionally for emphasis.\\nUse Unicode combining-character underlining for a few short, important phrases.\\nUse clean horizontal separators between major sections.\\nUse approximately 20-30 relevant emojis naturally throughout the post.\\nUse emoji bullets and numbered emoji points.\\nKeep paragraphs short and mobile-friendly.\\nMake the post visually attractive, exciting and easy to scan.\\nDo not overuse decorative symbols.\\n\\n━━━━━━━━━━━━━━━━━━━━\\nQUALITY REQUIREMENTS\\n━━━━━━━━━━━━━━━━━━━━\\n\\nTarget 2500-3000 characters. Never exceed {{$json.max_length}} characters.\\nKeep the technical explanations detailed and genuinely useful.\\nUse real engineering examples and accurate technical information.\\nAvoid repetitive hooks, jokes and introductions across days.\\nMake each post specific to the day's topic.\\nMaintain a friendly, exciting and slightly humorous personality.\\n\\nFINAL STRICT VALIDATION\\n\\nThe final post must contain ZERO asterisk characters. Never output a single asterisk or double asterisk. Do not use Markdown bold, Markdown italic, backticks, HTML or literal backslash-n sequences. Do not use unnecessary formatting symbols. Use Unicode text styling instead. Check the entire final output before returning it. If any asterisk appears, rewrite the post without it.\\n\\nReturn only the complete, ready-to-publish LinkedIn post.\"\n    }\n  ],\n  \"temperature\": 0.85,\n  \"max_completion_tokens\": 2200\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -48,
+        -64
+      ],
+      "id": "d7a3d076-beb4-4b99-9c76-e87655e20516",
+      "name": "HTTP Request – Groq",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "F69udsoM5QGpWZKv",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c866ad73-8052-40ec-8782-3bcb83f50b35",
+              "name": "linkedin_post",
+              "value": "=\n{{ String($json.choices[0].message.content ?? \"\").replace(/\\*/g, \"\").trim() }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        368,
+        -80
+      ],
+      "id": "5a149981-70ca-434c-9fd4-c83a74c42bc7",
+      "name": "Extract & Format LinkedIn Post"
+    },
+    {
+      "parameters": {
+        "person": "GfDzbIDwFC",
+        "text": "={{$node[\"Extract & Format LinkedIn Post\"].json[\"linkedin_post\"]}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        32,
+        176
+      ],
+      "id": "c474da35-01fa-4454-bb2f-954931adc737",
+      "name": "Publish Post to LinkedIn",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "V9gVZpwdAAKZ5FpI",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1xqBOwWJdypEN-2dJuksrY5SANhlm_8eO77h5tW3Rsn0",
+          "mode": "list",
+          "cachedResultName": "AI LinkedIn Automation History",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xqBOwWJdypEN-2dJuksrY5SANhlm_8eO77h5tW3Rsn0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xqBOwWJdypEN-2dJuksrY5SANhlm_8eO77h5tW3Rsn0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{$now}}",
+            "Topic": "={{$node[\"Post Configuration\"].json[\"topic\"]}}",
+            "LinkedIn Post": "={{$node[\"Extract & Format LinkedIn Post\"].json[\"linkedin_post\"]}}",
+            "Status": "Published"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Post",
+              "displayName": "LinkedIn Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        176
+      ],
+      "id": "5964d313-1909-4d75-9461-bf522e6dce81",
+      "name": "Save Post History",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "17wJcjHzZT5uoi0s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "5001061726",
+        "message": "={{ \n  \"🚀 YOUR LINKEDIN POST IS READY FOR REVIEW\\n\\n\" +\n  \"📌 Topic: \" + $node[\"Post Configuration\"].json[\"topic\"] +\n  \"\\n\\n\" +\n  $node[\"Extract & Format LinkedIn Post\"].json[\"linkedin_post\"] +\n  \"\\n\\nPlease review and choose Approve or Reject.\"\n}}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "chatApproval": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        256
+      ],
+      "id": "bec84ad1-8648-4b0f-b014-560df84ceeb3",
+      "name": "Post Appproval",
+      "webhookId": "4ee5cf9b-00cd-433c-b945-86f0418f6646",
+      "credentials": {
+        "telegramApi": {
+          "id": "uuBmccDdfrwP1zlK",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d014a0d7-0027-4e49-a8f8-6a83b74016d2",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        256
+      ],
+      "id": "6cbb71de-9f75-43f7-8844-c79641343536",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "de5c2926-e161-4691-814a-3f763d85921f",
+              "leftValue": "={{ $json.topic }}",
+              "rightValue": "SERIES_COMPLETE",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        176,
+        -64
+      ],
+      "id": "35f49d20-fe6a-4bbc-b578-2989d09cb407",
+      "name": "If1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Post Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Configuration": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request – Groq",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – Groq": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract & Format LinkedIn Post": {
+      "main": [
+        [
+          {
+            "node": "Post Appproval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Post to LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Save Post History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Post History": {
+      "main": [
+        []
+      ]
+    },
+    "Post Appproval": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Publish Post to LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Extract & Format LinkedIn Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "13a5cdbb-41f3-499d-a435-25dba962f50c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0e1422a5cf3d5bfeced309c2cb1f83d17cdbfffe2ae4191b58bf6320324a069c"
+  },
+  "nodeGroups": [],
+  "id": "92JmXoE0PjMwlJww",
+  "tags": []
+}
